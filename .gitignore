@@ -1,0 +1,19 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Python / misc
+__pycache__/
+*.pyc
+*.log
+
+# Local data and temp
+tmp/
+temp/
