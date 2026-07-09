@@ -1,0 +1,51 @@
+services:
+  postgres:
+    image: postgres:16-trixie
+    container_name: langflow-postgres
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - langflow_postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  langflow:
+    image: langflowai/langflow:latest
+    container_name: langflow-app
+    restart: unless-stopped
+    depends_on:
+      - postgres
+    env_file:
+      - .env
+    environment:
+      LANGFLOW_HOST: ${LANGFLOW_HOST}
+      LANGFLOW_PORT: ${LANGFLOW_PORT}
+      LANGFLOW_CONFIG_DIR: ${LANGFLOW_CONFIG_DIR}
+      LANGFLOW_DATABASE_URL: ${LANGFLOW_DATABASE_URL}
+      LANGFLOW_AUTO_LOGIN: ${LANGFLOW_AUTO_LOGIN}
+      LANGFLOW_SUPERUSER: ${LANGFLOW_SUPERUSER}
+      LANGFLOW_SUPERUSER_PASSWORD: ${LANGFLOW_SUPERUSER_PASSWORD}
+      LANGFLOW_STORE_ENVIRONMENT_VARIABLES: ${LANGFLOW_STORE_ENVIRONMENT_VARIABLES}
+      LANGFLOW_FALLBACK_TO_ENV_VAR: ${LANGFLOW_FALLBACK_TO_ENV_VAR}
+      LANGFLOW_VARIABLES_TO_GET_FROM_ENVIRONMENT: ${LANGFLOW_VARIABLES_TO_GET_FROM_ENVIRONMENT}
+      GROQ_API_KEY: ${GROQ_API_KEY}
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      OPENAI_API_BASE: ${OPENAI_API_BASE}
+    ports:
+      - "${LANGFLOW_PORT}:7860"
+    volumes:
+      - langflow_data:/app/langflow
+
+volumes:
+  langflow_postgres_data:
+  langflow_data:
